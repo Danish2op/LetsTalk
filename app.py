@@ -258,7 +258,11 @@ st.markdown(CUSTOM_STYLE, unsafe_allow_html=True)
 st.markdown(CUSTOM_JS, unsafe_allow_html=True)
 
 # Admin password (for simplicity and demonstration; can be configured via secrets)
-ADMIN_PASSWORD = st.secrets.get("ADMIN_PASSWORD", "letjusttalk")
+try:
+    ADMIN_PASSWORD = st.secrets.get("ADMIN_PASSWORD", "letjusttalk")
+except Exception:
+    ADMIN_PASSWORD = "letjusttalk"
+
 
 # Initialize session state keys
 if "room_code" not in st.session_state:
