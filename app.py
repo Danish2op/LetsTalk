@@ -369,9 +369,12 @@ elif view == "admin":
         if st.button("Generate Secure Room"):
             # Generate 6-character unique uppercase code
             code = secrets.token_hex(3).upper()
-            if create_room(code):
-                st.session_state.new_room_code = code
-                st.balloons()
+            try:
+                if create_room(code):
+                    st.session_state.new_room_code = code
+                    st.balloons()
+            except Exception as e:
+                st.error(f"Firebase Error: {e}")
             
         if "new_room_code" in st.session_state:
             st.code(st.session_state.new_room_code, language="text")
@@ -385,12 +388,15 @@ elif view == "admin":
         st.markdown('<div class="kill-btn">', unsafe_allow_html=True)
         if st.button("Kill & Wipe Room"):
             if kill_code:
-                if kill_room(kill_code):
-                    st.success(f"Room {kill_code} terminated. All message history wiped!")
-                    if "new_room_code" in st.session_state and st.session_state.new_room_code == kill_code:
-                        del st.session_state.new_room_code
-                else:
-                    st.error("Failed to terminate room. Verify the code.")
+                try:
+                    if kill_room(kill_code):
+                        st.success(f"Room {kill_code} terminated. All message history wiped!")
+                        if "new_room_code" in st.session_state and st.session_state.new_room_code == kill_code:
+                            del st.session_state.new_room_code
+                    else:
+                        st.error("Failed to terminate room. Verify the code.")
+                except Exception as e:
+                    st.error(f"Firebase Error: {e}")
             else:
                 st.warning("Please enter a room code.")
         st.markdown('</div>', unsafe_allow_html=True)
@@ -415,18 +421,21 @@ else:
             if not join_name or not join_code:
                 st.error("Both Name and Room Code are required.")
             else:
-                # Validate room
-                if not check_room_valid(join_code):
-                    st.error("Room Code is invalid, expired, or inactive.")
-                else:
-                    # Attempt to join (check duplicates / capacity)
-                    if join_room(join_code, join_name):
-                        st.session_state.room_code = join_code
-                        st.session_state.username = join_name
-                        st.success("Joined Room!")
-                        st.rerun()
+                try:
+                    # Validate room
+                    if not check_room_valid(join_code):
+                        st.error("Room Code is invalid, expired, or inactive.")
                     else:
-                        st.error("Unable to join. Room is either full (max 2 participants) or a user with your name is already active.")
+                        # Attempt to join (check duplicates / capacity)
+                        if join_room(join_code, join_name):
+                            st.session_state.room_code = join_code
+                            st.session_state.username = join_name
+                            st.success("Joined Room!")
+                            st.rerun()
+                        else:
+                            st.error("Unable to join. Room is either full (max 2 participants) or a user with your name is already active.")
+                except Exception as e:
+                    st.error(f"Firebase Error: {e}")
 
 
     # VIEW: CHAT ROOM (Active chat session)
