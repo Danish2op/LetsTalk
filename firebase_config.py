@@ -6,17 +6,18 @@ import streamlit as st
 
 def init_db():
     if not firebase_admin._apps:
-        try:
-            if "firebase" in st.secrets:
+        if "firebase" in st.secrets:
+            try:
                 creds_dict = dict(st.secrets["firebase"])
                 if "private_key" in creds_dict:
                     creds_dict["private_key"] = creds_dict["private_key"].replace("\\n", "\n")
                 creds = credentials.Certificate(creds_dict)
                 firebase_admin.initialize_app(creds)
-            else:
-                firebase_admin.initialize_app()
-        except Exception:
+            except Exception as e:
+                raise ValueError(f"Failed to initialize firebase with secrets: {e}")
+        else:
             firebase_admin.initialize_app()
+
 
 
 def create_room(room_code):
