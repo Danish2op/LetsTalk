@@ -4,8 +4,21 @@ import time
 
 import streamlit as st
 
+import json
+
 def init_db():
     if not firebase_admin._apps:
+        # 1. Check for raw JSON string (highly robust against TOML parsing issues)
+        if "firebase_service_account" in st.secrets:
+            try:
+                creds_data = json.loads(st.secrets["firebase_service_account"])
+                creds = credentials.Certificate(creds_data)
+                firebase_admin.initialize_app(creds)
+                return
+            except Exception as e:
+                raise ValueError(f"Failed to initialize firebase with JSON string: {e}")
+        
+        # 2. Check for TOML dict structure
         if "firebase" in st.secrets:
             try:
                 creds_dict = dict(st.secrets["firebase"])
@@ -13,10 +26,16 @@ def init_db():
                     creds_dict["private_key"] = creds_dict["private_key"].replace("\\n", "\n")
                 creds = credentials.Certificate(creds_dict)
                 firebase_admin.initialize_app(creds)
+                return
             except Exception as e:
-                raise ValueError(f"Failed to initialize firebase with secrets: {e}")
-        else:
+                raise ValueError(f"Failed to initialize firebase with secrets dict: {e}")
+        
+        # 3. Fallback to Application Default Credentials
+        try:
             firebase_admin.initialize_app()
+        except Exception as e:
+            raise ValueError(f"Failed to initialize firebase with default credentials: {e}")
+
 
 
 
