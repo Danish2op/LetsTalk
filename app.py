@@ -1,0 +1,423 @@
+import streamlit as st
+import time
+import uuid
+import secrets
+from firebase_config import (
+    create_room,
+    check_room_valid,
+    join_room,
+    send_message,
+    get_messages,
+    kill_room,
+    is_room_active
+)
+
+# Page configuration
+st.set_page_config(
+    page_title="JustNotOnHinge Chat",
+    page_icon="🔒",
+    layout="centered",
+    initial_sidebar_state="collapsed"
+)
+
+# Custom premium CSS & JS injections
+# 1. Dark Mode, Glassmorphism, Google Fonts, Chat bubbles layout
+# 2. Print prevention CSS
+# 3. Screenshot/Blur-on-unfocus and copy-paste block JS
+CUSTOM_STYLE = """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
+
+/* Apply font to entire app */
+html, body, [class*="css"], .stApp {
+    font-family: 'Outfit', sans-serif !important;
+    background-color: #0d0d12 !important;
+    color: #e2e8f0 !important;
+}
+
+/* Background violet/blue glowing radial gradients */
+.stApp::before {
+    content: "";
+    position: absolute;
+    top: -20%;
+    left: -20%;
+    width: 80%;
+    height: 80%;
+    background: radial-gradient(circle, rgba(124, 58, 237, 0.15) 0%, rgba(0,0,0,0) 70%);
+    z-index: 0;
+    pointer-events: none;
+}
+.stApp::after {
+    content: "";
+    position: absolute;
+    bottom: -20%;
+    right: -20%;
+    width: 80%;
+    height: 80%;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, rgba(0,0,0,0) 70%);
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Hide Streamlit headers and footers */
+header {visibility: hidden !important;}
+footer {visibility: hidden !important;}
+#MainMenu {visibility: hidden !important;}
+
+/* Glassmorphic Bento Cards */
+.glass-card {
+    background: rgba(255, 255, 255, 0.03) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    border-radius: 20px !important;
+    padding: 2.5rem !important;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3) !important;
+    margin-top: 2rem;
+}
+
+/* Title Styling */
+.gradient-title {
+    background: linear-gradient(135deg, #a78bfa 0%, #3b82f6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+    font-size: 2.5rem;
+    text-align: center;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.05em;
+}
+
+.subtitle {
+    color: #94a3b8;
+    text-align: center;
+    font-size: 1rem;
+    margin-bottom: 2rem;
+    font-weight: 300;
+}
+
+/* Custom styled inputs */
+div[data-baseweb="input"] {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 12px !important;
+    color: #e2e8f0 !important;
+    transition: all 0.3s ease;
+}
+div[data-baseweb="input"]:focus-within {
+    border-color: #8b5cf6 !important;
+    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2) !important;
+}
+
+/* Button Premium styling */
+div.stButton > button {
+    background: linear-gradient(135deg, #7c3aed 0%, #3b82f6 100%) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 0.75rem 2rem !important;
+    font-weight: 600 !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3) !important;
+    width: 100%;
+}
+div.stButton > button:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 20px rgba(124, 58, 237, 0.5) !important;
+}
+div.stButton > button:active {
+    transform: translateY(0) !important;
+}
+
+/* Kill Button (Red accent) */
+div.kill-btn > div.stButton > button {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3) !important;
+}
+div.kill-btn > div.stButton > button:hover {
+    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.5) !important;
+}
+
+/* Chat bubble styling */
+.chat-container {
+    max-height: 400px;
+    overflow-y: auto;
+    padding: 1rem;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    margin-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+.chat-bubble-self {
+    align-self: flex-end;
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    color: white;
+    padding: 0.75rem 1.25rem;
+    border-radius: 16px 16px 4px 16px;
+    max-width: 75%;
+    font-size: 0.95rem;
+    box-shadow: 0 2px 8px rgba(109, 40, 217, 0.2);
+    word-wrap: break-word;
+}
+.chat-bubble-other {
+    align-self: flex-start;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
+    padding: 0.75rem 1.25rem;
+    border-radius: 16px 16px 16px 4px;
+    max-width: 75%;
+    font-size: 0.95rem;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    word-wrap: break-word;
+}
+.sender-meta {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    margin-bottom: 0.25rem;
+}
+.sender-meta-self {
+    text-align: right;
+}
+
+/* Screenshot/print guard */
+@media print {
+    body, html, .stApp {
+        display: none !important;
+    }
+}
+body {
+    user-select: none !important;
+    -webkit-user-select: none !important;
+}
+
+/* Protected overlay when tab loses focus */
+#protected-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    background: rgba(13, 13, 18, 0.95);
+    backdrop-filter: blur(25px);
+    z-index: 999999;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    color: #ef4444;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+</style>
+<div id="protected-overlay">
+    <span style="font-size: 3rem; margin-bottom: 1rem;">🔒</span>
+    <span>Security Guard: Screen Protection Active</span>
+    <span style="font-size: 0.9rem; color: #64748b; margin-top: 0.5rem;">Please refocus the tab to view content</span>
+</div>
+"""
+
+CUSTOM_JS = """
+<script>
+// Prevent right click / context menu
+document.addEventListener('contextmenu', event => event.preventDefault());
+
+// Prevent copy, cut, paste
+document.addEventListener('copy', event => event.preventDefault());
+document.addEventListener('cut', event => event.preventDefault());
+document.addEventListener('paste', event => event.preventDefault());
+
+// Screen blur and protection on tab blur (losing focus)
+const overlay = document.getElementById('protected-overlay');
+window.addEventListener('blur', () => {
+    overlay.style.display = 'flex';
+    document.title = "🔒 Protected Mode";
+});
+window.addEventListener('focus', () => {
+    overlay.style.display = 'none';
+    document.title = "JustNotOnHinge Chat";
+});
+
+// Block typical screenshot hotkeys (MacOS & Windows)
+document.addEventListener('keydown', (e) => {
+    // PrintScreen
+    if (e.key === "PrintScreen") {
+        navigator.clipboard.writeText("");
+        alert("Screenshots are strictly prohibited.");
+        e.preventDefault();
+    }
+    // Command/Ctrl + Shift + 3, 4, 5
+    if ((e.metaKey || e.ctrlKey) && e.shiftKey && (e.key === '3' || e.key === '4' || e.key === '5')) {
+        e.preventDefault();
+    }
+});
+</script>
+"""
+
+# Inject custom visual and protection styles
+st.markdown(CUSTOM_STYLE, unsafe_allow_html=True)
+st.markdown(CUSTOM_JS, unsafe_allow_html=True)
+
+# Admin password (for simplicity and demonstration; can be configured via secrets)
+ADMIN_PASSWORD = st.secrets.get("ADMIN_PASSWORD", "letjusttalk")
+
+# Initialize session state keys
+if "room_code" not in st.session_state:
+    st.session_state.room_code = None
+if "username" not in st.session_state:
+    st.session_state.username = None
+
+# Query param view routing
+params = st.query_params
+view = params.get("view", "user")
+
+# --- VIEWS ---
+
+# VIEW: EXPIRED (Redirect state when room is killed)
+if st.session_state.get("view") == "expired":
+    st.markdown('<div class="glass-card">', unsafe_allow_html=True)
+    st.markdown('<h1 class="gradient-title">Room Expired</h1>', unsafe_allow_html=True)
+    st.markdown('<p class="subtitle">This chat has been securely terminated and all messages have been deleted forever.</p>', unsafe_allow_html=True)
+    if st.button("Back to Home"):
+        st.session_state.view = None
+        st.query_params.clear()
+        st.rerun()
+    st.markdown('</div>', unsafe_allow_html=True)
+
+# VIEW: ADMIN
+elif view == "admin":
+    st.markdown('<div class="glass-card">', unsafe_allow_html=True)
+    st.markdown('<h1 class="gradient-title">Admin Console</h1>', unsafe_allow_html=True)
+    st.markdown('<p class="subtitle">Generate or Terminate secure ephemeral chat rooms</p>', unsafe_allow_html=True)
+    
+    passcode = st.text_input("Enter Admin Passcode", type="password")
+    
+    if passcode == ADMIN_PASSWORD:
+        st.success("Authenticated")
+        
+        # Room Creation Column
+        st.write("### Create Secure Match Room")
+        if st.button("Generate Secure Room"):
+            # Generate 6-character unique uppercase code
+            code = secrets.token_hex(3).upper()
+            if create_room(code):
+                st.session_state.new_room_code = code
+                st.balloons()
+            
+        if "new_room_code" in st.session_state:
+            st.code(st.session_state.new_room_code, language="text")
+            st.info(f"Send this Room Code to your match. Join Link: {st.context.headers.get('Host', 'localhost:8501')}?code={st.session_state.new_room_code}")
+            
+        st.write("---")
+        
+        # Room Termination Column
+        st.write("### Terminate Active Room")
+        kill_code = st.text_input("Enter Room Code to Kill").strip().upper()
+        st.markdown('<div class="kill-btn">', unsafe_allow_html=True)
+        if st.button("Kill & Wipe Room"):
+            if kill_code:
+                if kill_room(kill_code):
+                    st.success(f"Room {kill_code} terminated. All message history wiped!")
+                    if "new_room_code" in st.session_state and st.session_state.new_room_code == kill_code:
+                        del st.session_state.new_room_code
+                else:
+                    st.error("Failed to terminate room. Verify the code.")
+            else:
+                st.warning("Please enter a room code.")
+        st.markdown('</div>', unsafe_allow_html=True)
+    elif passcode:
+        st.error("Invalid passcode.")
+        
+    st.markdown('</div>', unsafe_allow_html=True)
+
+# VIEW: USER (Join or Chat)
+else:
+    # If not currently in a room, show the Join Form
+    if not st.session_state.room_code:
+        st.markdown('<div class="glass-card">', unsafe_allow_html=True)
+        st.markdown('<h1 class="gradient-title">JustNotOnHinge</h1>', unsafe_allow_html=True)
+        st.markdown('<p class="subtitle">Secure, ephemeral chat. No history kept after room closure.</p>', unsafe_allow_html=True)
+        
+        # Pre-fill code from URL if present (e.g. ?code=ABCDEF)
+        url_code = params.get("code", "").strip().upper()
+        
+        join_name = st.text_input("Your Name", max_chars=15).strip()
+        join_code = st.text_input("Room Code", value=url_code, max_chars=10).strip().upper()
+        
+        if st.button("Join Secure Chat"):
+            if not join_name or not join_code:
+                st.error("Both Name and Room Code are required.")
+            else:
+                # Validate room
+                if not check_room_valid(join_code):
+                    st.error("Room Code is invalid, expired, or inactive.")
+                else:
+                    # Attempt to join (check duplicates / capacity)
+                    if join_room(join_code, join_name):
+                        st.session_state.room_code = join_code
+                        st.session_state.username = join_name
+                        st.success("Joined Room!")
+                        st.rerun()
+                    else:
+                        st.error("Unable to join. Room is either full (max 2 participants) or a user with your name is already active.")
+                        
+        st.markdown('</div>', unsafe_allow_html=True)
+
+    # VIEW: CHAT ROOM (Active chat session)
+    else:
+        room_code = st.session_state.room_code
+        username = st.session_state.username
+        
+        st.markdown('<div class="glass-card">', unsafe_allow_html=True)
+        col1, col2 = st.columns([3, 1])
+        with col1:
+            st.markdown(f'<h2 style="margin: 0; color: #a78bfa;">Room: {room_code}</h2>', unsafe_allow_html=True)
+            st.markdown(f'<p style="color: #94a3b8; font-size: 0.85rem; margin-top: 0.25rem;">Logged in as: <b>{username}</b></p>', unsafe_allow_html=True)
+        with col2:
+            if st.button("Leave Chat"):
+                st.session_state.room_code = None
+                st.session_state.username = None
+                st.rerun()
+
+        # st.fragment to fetch messages and handle active status checks every 1.5s
+        @st.fragment(run_every=1.5)
+        def show_chat_stream():
+            # Real-time check if room was killed
+            if not is_room_active(room_code):
+                st.session_state.room_code = None
+                st.session_state.username = None
+                st.session_state.view = "expired"
+                st.rerun()
+                
+            messages = get_messages(room_code)
+            
+            # Message container
+            msg_html = '<div class="chat-container">'
+            for m in messages:
+                is_self = m.get('sender') == username
+                bubble_class = "chat-bubble-self" if is_self else "chat-bubble-other"
+                meta_class = "sender-meta-self" if is_self else ""
+                
+                # Convert timestamp to human readable format
+                t_val = m.get('timestamp', time.time())
+                time_str = time.strftime('%H:%M', time.localtime(t_val))
+                
+                msg_html += f"""
+                <div style="display: flex; flex-direction: column; width: 100%;">
+                    <div class="sender-meta {meta_class}">{m.get('sender')} • {time_str}</div>
+                    <div class="{bubble_class}">{m.get('text')}</div>
+                </div>
+                """
+            msg_html += '</div>'
+            st.markdown(msg_html, unsafe_allow_html=True)
+
+        show_chat_stream()
+
+        # Message sending form (outside fragment to avoid resetting input cursor/focus issues during poll)
+        with st.form("send_form", clear_on_submit=True):
+            input_text = st.text_input("Type a message...", placeholder="Keep it ephemeral...")
+            submit_btn = st.form_submit_button("Send")
+            if submit_btn and input_text.strip():
+                send_message(room_code, username, input_text.strip())
+                st.rerun()
+
+        st.markdown('</div>', unsafe_allow_html=True)

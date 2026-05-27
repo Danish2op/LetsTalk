@@ -1,0 +1,3 @@
+streamlit>=1.57.0
+firebase-admin>=7.4.0
+pytest>=9.0.3
