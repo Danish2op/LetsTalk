@@ -2,9 +2,22 @@ import firebase_admin
 from firebase_admin import credentials, firestore
 import time
 
+import streamlit as st
+
 def init_db():
     if not firebase_admin._apps:
-        firebase_admin.initialize_app()
+        try:
+            if "firebase" in st.secrets:
+                creds_dict = dict(st.secrets["firebase"])
+                if "private_key" in creds_dict:
+                    creds_dict["private_key"] = creds_dict["private_key"].replace("\\n", "\n")
+                creds = credentials.Certificate(creds_dict)
+                firebase_admin.initialize_app(creds)
+            else:
+                firebase_admin.initialize_app()
+        except Exception:
+            firebase_admin.initialize_app()
+
 
 def create_room(room_code):
     init_db()
