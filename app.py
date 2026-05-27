@@ -140,47 +140,64 @@ div.kill-btn > div.stButton > button:hover {
 
 /* Chat bubble styling */
 .chat-container {
-    max-height: 400px;
+    height: 400px;
     overflow-y: auto;
-    padding: 1rem;
-    border-radius: 12px;
-    background: rgba(0, 0, 0, 0.2);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    margin-bottom: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
+    padding: 1.25rem !important;
+    border-radius: 16px !important;
+    background: rgba(10, 10, 15, 0.65) !important;
+    border: 1px solid rgba(255, 255, 255, 0.05) !important;
+    margin-bottom: 1.5rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 1rem !important;
+    scrollbar-width: thin !important;
+    scrollbar-color: rgba(124, 58, 237, 0.3) transparent !important;
+}
+.chat-container::-webkit-scrollbar {
+    width: 6px !important;
+}
+.chat-container::-webkit-scrollbar-track {
+    background: transparent !important;
+}
+.chat-container::-webkit-scrollbar-thumb {
+    background-color: rgba(124, 58, 237, 0.3) !important;
+    border-radius: 20px !important;
 }
 .chat-bubble-self {
-    align-self: flex-end;
-    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
-    color: white;
-    padding: 0.75rem 1.25rem;
-    border-radius: 16px 16px 4px 16px;
-    max-width: 75%;
-    font-size: 0.95rem;
-    box-shadow: 0 2px 8px rgba(109, 40, 217, 0.2);
-    word-wrap: break-word;
+    align-self: flex-end !important;
+    background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%) !important;
+    color: white !important;
+    padding: 0.75rem 1rem !important;
+    border-radius: 16px 16px 4px 16px !important;
+    max-width: 70% !important;
+    font-size: 0.95rem !important;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.15) !important;
+    word-wrap: break-word !important;
+    border: none !important;
 }
 .chat-bubble-other {
-    align-self: flex-start;
-    background: rgba(255, 255, 255, 0.08);
-    color: #e2e8f0;
-    padding: 0.75rem 1.25rem;
-    border-radius: 16px 16px 16px 4px;
-    max-width: 75%;
-    font-size: 0.95rem;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    word-wrap: break-word;
+    align-self: flex-start !important;
+    background: rgba(255, 255, 255, 0.07) !important;
+    color: #f1f5f9 !important;
+    padding: 0.75rem 1rem !important;
+    border-radius: 16px 16px 16px 4px !important;
+    max-width: 70% !important;
+    font-size: 0.95rem !important;
+    border: 1px solid rgba(255, 255, 255, 0.05) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+    word-wrap: break-word !important;
 }
 .sender-meta {
-    font-size: 0.75rem;
-    color: #94a3b8;
-    margin-bottom: 0.25rem;
+    font-size: 0.75rem !important;
+    color: #64748b !important;
+    margin-bottom: 0.25rem !important;
+    font-weight: 600 !important;
 }
 .sender-meta-self {
-    text-align: right;
+    text-align: right !important;
+    color: #a78bfa !important;
 }
+
 
 /* Screenshot/print guard */
 @media print {
@@ -254,8 +271,9 @@ document.addEventListener('keydown', (e) => {
 """
 
 # Inject custom visual and protection styles
-st.markdown(CUSTOM_STYLE, unsafe_allow_html=True)
-st.markdown(CUSTOM_JS, unsafe_allow_html=True)
+st.html(CUSTOM_STYLE)
+st.html(CUSTOM_JS)
+
 
 # Admin password (for simplicity and demonstration; can be configured via secrets)
 try:
@@ -401,18 +419,17 @@ else:
                 bubble_class = "chat-bubble-self" if is_self else "chat-bubble-other"
                 meta_class = "sender-meta-self" if is_self else ""
                 
-                # Convert timestamp to human readable format
                 t_val = m.get('timestamp', time.time())
                 time_str = time.strftime('%H:%M', time.localtime(t_val))
                 
-                msg_html += f"""
-                <div style="display: flex; flex-direction: column; width: 100%;">
-                    <div class="sender-meta {meta_class}">{m.get('sender')} • {time_str}</div>
-                    <div class="{bubble_class}">{m.get('text')}</div>
-                </div>
-                """
+                msg_html += f'<div style="display: flex; flex-direction: column; width: 100%; margin-bottom: 0.5rem;"><div class="sender-meta {meta_class}">{m.get("sender")} • {time_str}</div><div class="{bubble_class}">{m.get("text")}</div></div>'
             msg_html += '</div>'
-            st.markdown(msg_html, unsafe_allow_html=True)
+            
+            # Append automatic scroll script
+            msg_html += '<script>var chatBox = document.querySelector(".chat-container") || window.parent.document.querySelector(".chat-container"); if (chatBox) { chatBox.scrollTop = chatBox.scrollHeight; }</script>'
+            
+            st.html(msg_html)
+
 
         show_chat_stream()
 
