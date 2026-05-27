@@ -26,35 +26,35 @@ st.set_page_config(
 # 3. Screenshot/Blur-on-unfocus and copy-paste block JS
 CUSTOM_STYLE = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@500;700&display=swap');
 
 /* Apply font to entire app */
 html, body, [class*="css"], .stApp {
     font-family: 'Outfit', sans-serif !important;
-    background-color: #0d0d12 !important;
-    color: #e2e8f0 !important;
+    background-color: #050508 !important;
+    color: #f1f5f9 !important;
 }
 
 /* Background violet/blue glowing radial gradients */
 .stApp::before {
     content: "";
     position: absolute;
-    top: -20%;
-    left: -20%;
-    width: 80%;
-    height: 80%;
-    background: radial-gradient(circle, rgba(124, 58, 237, 0.15) 0%, rgba(0,0,0,0) 70%);
+    top: -10%;
+    left: -10%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.12) 0%, rgba(0,0,0,0) 70%);
     z-index: 0;
     pointer-events: none;
 }
 .stApp::after {
     content: "";
     position: absolute;
-    bottom: -20%;
-    right: -20%;
-    width: 80%;
-    height: 80%;
-    background: radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, rgba(0,0,0,0) 70%);
+    bottom: -10%;
+    right: -10%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, rgba(0,0,0,0) 70%);
     z-index: 0;
     pointer-events: none;
 }
@@ -64,21 +64,29 @@ header {visibility: hidden !important;}
 footer {visibility: hidden !important;}
 #MainMenu {visibility: hidden !important;}
 
-/* Glassmorphic Bento Cards */
-.glass-card {
-    background: rgba(255, 255, 255, 0.03) !important;
+/* Center and style the main Streamlit container as the glass bento card */
+.block-container {
+    max-width: 620px !important;
+    padding: 3rem 2.5rem !important;
+    background: rgba(10, 10, 15, 0.7) !important;
     backdrop-filter: blur(20px) !important;
     -webkit-backdrop-filter: blur(20px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.08) !important;
-    border-radius: 20px !important;
-    padding: 2.5rem !important;
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3) !important;
-    margin-top: 2rem;
+    border: 1px solid rgba(255, 255, 255, 0.06) !important;
+    border-radius: 24px !important;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5) !important;
+    margin-top: 3.5rem !important;
+    margin-bottom: 3.5rem !important;
+}
+
+/* Vertically center all columns */
+div[data-testid="stHorizontalBlock"] {
+    align-items: center !important;
+    gap: 1rem !important;
 }
 
 /* Title Styling */
 .gradient-title {
-    background: linear-gradient(135deg, #a78bfa 0%, #3b82f6 100%);
+    background: linear-gradient(135deg, #a78bfa 0%, #60a5fa 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     font-weight: 800;
@@ -89,107 +97,150 @@ footer {visibility: hidden !important;}
 }
 
 .subtitle {
-    color: #94a3b8;
+    color: #64748b;
     text-align: center;
-    font-size: 1rem;
+    font-size: 0.95rem;
     margin-bottom: 2rem;
     font-weight: 300;
 }
 
 /* Custom styled inputs */
 div[data-baseweb="input"] {
-    background-color: rgba(255, 255, 255, 0.05) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    background-color: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
     border-radius: 12px !important;
-    color: #e2e8f0 !important;
+    color: #f1f5f9 !important;
     transition: all 0.3s ease;
 }
 div[data-baseweb="input"]:focus-within {
     border-color: #8b5cf6 !important;
-    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2) !important;
+    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.15) !important;
 }
 
 /* Button Premium styling */
 div.stButton > button {
-    background: linear-gradient(135deg, #7c3aed 0%, #3b82f6 100%) !important;
+    background: linear-gradient(135deg, #8b5cf6 0%, #4f46e5 100%) !important;
     color: white !important;
     border: none !important;
     border-radius: 12px !important;
     padding: 0.75rem 2rem !important;
     font-weight: 600 !important;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
-    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3) !important;
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2) !important;
     width: 100%;
 }
 div.stButton > button:hover {
-    transform: translateY(-2px) !important;
-    box-shadow: 0 6px 20px rgba(124, 58, 237, 0.5) !important;
+    transform: translateY(-1px) !important;
+    box-shadow: 0 6px 18px rgba(139, 92, 246, 0.35) !important;
 }
-div.stButton > button:active {
-    transform: translateY(0) !important;
+
+/* Leave Chat Button (Low-profile glass styling) */
+div.leave-btn > div.stButton > button {
+    background: rgba(255, 255, 255, 0.05) !important;
+    color: #94a3b8 !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    box-shadow: none !important;
+}
+div.leave-btn > div.stButton > button:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #f1f5f9 !important;
+    box-shadow: none !important;
+    border-color: rgba(255, 255, 255, 0.15) !important;
 }
 
 /* Kill Button (Red accent) */
 div.kill-btn > div.stButton > button {
     background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
-    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3) !important;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2) !important;
 }
 div.kill-btn > div.stButton > button:hover {
-    box-shadow: 0 6px 20px rgba(239, 68, 68, 0.5) !important;
+    box-shadow: 0 6px 18px rgba(239, 68, 68, 0.35) !important;
 }
 
-/* Chat bubble styling */
+/* Pulsing secure live indicator */
+.sync-status {
+    font-size: 0.65rem !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.08em !important;
+    color: #10b981 !important;
+    background: rgba(16, 185, 129, 0.08) !important;
+    padding: 4px 10px !important;
+    border-radius: 20px !important;
+    border: 1px solid rgba(16, 185, 129, 0.2) !important;
+    margin-left: 12px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    vertical-align: middle !important;
+    animation: pulse 2s infinite !important;
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.3);
+    }
+    70% {
+        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    }
+}
+
+/* Chat box container */
 .chat-container {
     height: 400px;
     overflow-y: auto;
     padding: 1.25rem !important;
     border-radius: 16px !important;
-    background: rgba(10, 10, 15, 0.65) !important;
-    border: 1px solid rgba(255, 255, 255, 0.05) !important;
+    background: rgba(5, 5, 8, 0.5) !important;
+    border: 1px solid rgba(255, 255, 255, 0.04) !important;
     margin-bottom: 1.5rem !important;
     display: flex !important;
     flex-direction: column !important;
     gap: 1rem !important;
     scrollbar-width: thin !important;
-    scrollbar-color: rgba(124, 58, 237, 0.3) transparent !important;
+    scrollbar-color: rgba(139, 92, 246, 0.25) transparent !important;
 }
 .chat-container::-webkit-scrollbar {
-    width: 6px !important;
+    width: 5px !important;
 }
 .chat-container::-webkit-scrollbar-track {
     background: transparent !important;
 }
 .chat-container::-webkit-scrollbar-thumb {
-    background-color: rgba(124, 58, 237, 0.3) !important;
+    background-color: rgba(139, 92, 246, 0.25) !important;
     border-radius: 20px !important;
 }
+
+/* Glassmorphic bubble styles */
 .chat-bubble-self {
     align-self: flex-end !important;
-    background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%) !important;
-    color: white !important;
-    padding: 0.75rem 1rem !important;
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.25) 0%, rgba(79, 70, 229, 0.2) 100%) !important;
+    border: 1px solid rgba(139, 92, 246, 0.4) !important;
+    color: #f5f3ff !important;
+    padding: 0.75rem 1.15rem !important;
     border-radius: 16px 16px 4px 16px !important;
     max-width: 70% !important;
     font-size: 0.95rem !important;
-    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.15) !important;
+    box-shadow: 0 4px 16px rgba(139, 92, 246, 0.1) !important;
     word-wrap: break-word !important;
-    border: none !important;
 }
 .chat-bubble-other {
     align-self: flex-start !important;
-    background: rgba(255, 255, 255, 0.07) !important;
-    color: #f1f5f9 !important;
-    padding: 0.75rem 1rem !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+    border: 1px solid rgba(255, 255, 255, 0.08) !important;
+    color: #e2e8f0 !important;
+    padding: 0.75rem 1.15rem !important;
     border-radius: 16px 16px 16px 4px !important;
     max-width: 70% !important;
     font-size: 0.95rem !important;
-    border: 1px solid rgba(255, 255, 255, 0.05) !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2) !important;
     word-wrap: break-word !important;
 }
+
 .sender-meta {
     font-size: 0.75rem !important;
-    color: #64748b !important;
+    color: #475569 !important;
     margin-bottom: 0.25rem !important;
     font-weight: 600 !important;
 }
@@ -197,7 +248,6 @@ div.kill-btn > div.stButton > button:hover {
     text-align: right !important;
     color: #a78bfa !important;
 }
-
 
 /* Screenshot/print guard */
 @media print {
@@ -215,7 +265,7 @@ body {
     display: none;
     position: fixed;
     top: 0; left: 0; width: 100vw; height: 100vh;
-    background: rgba(13, 13, 18, 0.95);
+    background: rgba(5, 5, 8, 0.96);
     backdrop-filter: blur(25px);
     z-index: 999999;
     justify-content: center;
@@ -229,7 +279,7 @@ body {
 <div id="protected-overlay">
     <span style="font-size: 3rem; margin-bottom: 1rem;">🔒</span>
     <span>Security Guard: Screen Protection Active</span>
-    <span style="font-size: 0.9rem; color: #64748b; margin-top: 0.5rem;">Please refocus the tab to view content</span>
+    <span style="font-size: 0.9rem; color: #475569; margin-top: 0.5rem;">Please refocus the tab to view content</span>
 </div>
 """
 
@@ -296,18 +346,16 @@ view = params.get("view", "user")
 
 # VIEW: EXPIRED (Redirect state when room is killed)
 if st.session_state.get("view") == "expired":
-    st.markdown('<div class="glass-card">', unsafe_allow_html=True)
     st.markdown('<h1 class="gradient-title">Room Expired</h1>', unsafe_allow_html=True)
     st.markdown('<p class="subtitle">This chat has been securely terminated and all messages have been deleted forever.</p>', unsafe_allow_html=True)
     if st.button("Back to Home"):
         st.session_state.view = None
         st.query_params.clear()
         st.rerun()
-    st.markdown('</div>', unsafe_allow_html=True)
+
 
 # VIEW: ADMIN
 elif view == "admin":
-    st.markdown('<div class="glass-card">', unsafe_allow_html=True)
     st.markdown('<h1 class="gradient-title">Admin Console</h1>', unsafe_allow_html=True)
     st.markdown('<p class="subtitle">Generate or Terminate secure ephemeral chat rooms</p>', unsafe_allow_html=True)
     
@@ -348,14 +396,12 @@ elif view == "admin":
         st.markdown('</div>', unsafe_allow_html=True)
     elif passcode:
         st.error("Invalid passcode.")
-        
-    st.markdown('</div>', unsafe_allow_html=True)
+
 
 # VIEW: USER (Join or Chat)
 else:
     # If not currently in a room, show the Join Form
     if not st.session_state.room_code:
-        st.markdown('<div class="glass-card">', unsafe_allow_html=True)
         st.markdown('<h1 class="gradient-title">JustNotOnHinge</h1>', unsafe_allow_html=True)
         st.markdown('<p class="subtitle">Secure, ephemeral chat. No history kept after room closure.</p>', unsafe_allow_html=True)
         
@@ -381,24 +427,25 @@ else:
                         st.rerun()
                     else:
                         st.error("Unable to join. Room is either full (max 2 participants) or a user with your name is already active.")
-                        
-        st.markdown('</div>', unsafe_allow_html=True)
+
 
     # VIEW: CHAT ROOM (Active chat session)
     else:
         room_code = st.session_state.room_code
         username = st.session_state.username
         
-        st.markdown('<div class="glass-card">', unsafe_allow_html=True)
-        col1, col2 = st.columns([3, 1])
+        col1, col2 = st.columns([3, 1], vertical_alignment="center")
         with col1:
-            st.markdown(f'<h2 style="margin: 0; color: #a78bfa;">Room: {room_code}</h2>', unsafe_allow_html=True)
-            st.markdown(f'<p style="color: #94a3b8; font-size: 0.85rem; margin-top: 0.25rem;">Logged in as: <b>{username}</b></p>', unsafe_allow_html=True)
+            st.markdown(f'<h2 style="margin: 0; display: inline-flex; align-items: center;"><span class="room-code-text">Room: {room_code}</span><span class="sync-status">● LIVE SECURE</span></h2>', unsafe_allow_html=True)
+            st.markdown(f'<p style="color: #64748b; font-size: 0.85rem; margin-top: 0.25rem; margin-bottom: 0;">Logged in as: <b>{username}</b></p>', unsafe_allow_html=True)
         with col2:
+            st.markdown('<div class="leave-btn">', unsafe_allow_html=True)
             if st.button("Leave Chat"):
                 st.session_state.room_code = None
                 st.session_state.username = None
                 st.rerun()
+            st.markdown('</div>', unsafe_allow_html=True)
+
 
         # st.fragment to fetch messages and handle active status checks every 1.5s
         @st.fragment(run_every=1.5)
@@ -441,4 +488,3 @@ else:
                 send_message(room_code, username, input_text.strip())
                 st.rerun()
 
-        st.markdown('</div>', unsafe_allow_html=True)
